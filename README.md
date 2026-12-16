@@ -135,6 +135,8 @@ const match = crosswalk.byLegacyId["0025"];
 // -> { movekitId: "19", movekitSlug: "barbell-bench-press", confidence: "exact", ... }
 ```
 
+For an offline example that joins MoveKit IDs to independently authored 3D movement recipes, see the [optional EML export map](./examples/eml/README.md).
+
 **Python**
 
 ```python
