@@ -2778,6 +2778,10 @@
         destroyEntry(modalEntry);
         modalEntry = null;
 
+        // Both viewers check the ID and slug, including after catalog updates.
+        const emlQuery = /^[1-9][0-9]*$/.test(ex.id)
+          ? "?movekit=" + ex.id + "&amp;slug=" + encodeURIComponent(ex.slug)
+          : null;
         const loc = getLocalizedExercise(ex);
         const localized = state.locale !== "en" && loc.name !== ex.name;
         el.modalTitle.textContent = loc.name;
@@ -2820,6 +2824,9 @@
           '    <button class="media-toggle" type="button" aria-label="Pause preview">' + ICONS.pause.replace('class="ico', 'class="ico icon-pause') + ICONS.play.replace('class="ico', 'class="ico icon-play') + "</button>",
           "  </div>",
           '  <p class="modal-note">Watermarked 480p evaluation preview from <code>previews.movekit.com</code>. <a href="' + PACKS_URL + '" target="_blank" rel="noopener">Get clean unwatermarked H.264 MP4s</a>.</p>',
+          emlQuery
+            ? '  <p class="modal-note">Independent demonstration<br><a href="https://agrim.github.io/exercise-markup-language/' + emlQuery + '" target="_blank" rel="noopener noreferrer">Exercise Markup Language (EML)</a><br><a href="https://agrim.github.io/3d-human-exercise-model/' + emlQuery + '" target="_blank" rel="noopener noreferrer">Interactive 3D Human Exercise Model</a></p>'
+            : "",
           "</div>",
           '<div class="modal-col">',
           '  <p class="modal-desc">' + escapeHtml(loc.description) + "</p>",

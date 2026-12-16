@@ -135,7 +135,7 @@ const match = crosswalk.byLegacyId["0025"];
 // -> { movekitId: "19", movekitSlug: "barbell-bench-press", confidence: "exact", ... }
 ```
 
-For an offline example that joins MoveKit IDs to independently authored 3D movement recipes, see the [optional EML export map](./examples/eml/README.md).
+The [optional offline example](./examples/eml/README.md) pairs each exercise ID with an independent demonstration. In the details dialog, inspect the [Exercise Markup Language (EML)](https://agrim.github.io/exercise-markup-language/?movekit=298) recipe or rotate the [Interactive 3D Human Exercise Model](https://agrim.github.io/3d-human-exercise-model/?movekit=298).
 
 **Python**
 
