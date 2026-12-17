@@ -1,26 +1,55 @@
-# Join a MoveKit ID to a movement recipe
+# From MoveKit IDs to interactive movements
 
-This optional example turns all 697 MoveKit IDs from the current snapshot into a local [Exercise Markup Language (EML)](https://github.com/agrim/exercise-markup-language) export map. It reads the database and a pinned external crosswalk as JSON. The join runs offline with Node.js and requires no npm packages. It does not import any external code or change the database.
+Review a legacy match, inspect how a movement is described, or build a local player for just the movements your app uses. The examples join MoveKit metadata to independent [Exercise Markup Language (EML)](https://github.com/agrim/exercise-markup-language) recipes and the [Interactive 3D Human Exercise Model](https://github.com/agrim/3d-human-exercise-model).
 
-For example, [MoveKit 298](https://movekit.com/exercises/kettlebell-goblet-squat) uses one kettlebell. [Inspect the EML recipe](https://agrim.github.io/exercise-markup-language/?movekit=298) or rotate the [Interactive 3D Human Exercise Model](https://agrim.github.io/3d-human-exercise-model/?movekit=298). The [dumbbell version](https://agrim.github.io/exercise-markup-language/?movekit=106) has its own source document and prop. The animation is an independent interpretation of the movement. Camera angles, timing and form cues can differ.
+Try the [dumbbell goblet squat](https://agrim.github.io/3d-human-exercise-model/embed.html?movekit=106&slug=dumbbell-goblet-squat) and [kettlebell goblet squat](https://agrim.github.io/3d-human-exercise-model/embed.html?movekit=298&slug=kettlebell-goblet-squat). Compare the load in the model with the equipment in the [EML source](https://agrim.github.io/exercise-markup-language/?movekit=298&slug=kettlebell-goblet-squat). Timing, cues, grips and schematic equipment can differ from the MoveKit previews. Check the movement before adopting it.
 
-The details dialog offers two external links for each covered ID. The viewers check the ID and slug together. They use the same EML source and interactive WebGL 2 figure. No external resources from these projects load until a visitor follows a link. The links are independent of MoveKit’s licensed previews.
+## Try the database browser
 
-## Run from the database root
+Serve the database root with `python3 -m http.server 8000 --bind 127.0.0.1`.
+
+1. Open [MoveKit #106](http://127.0.0.1:8000/#exercise/106/dumbbell-goblet-squat). Choose **Interactive 3D**, drag to rotate, slow playback or jump to a phase. **MoveKit preview** returns to the original media. **Copy link** shares the MoveKit record with its ID and slug, without your search or filters.
+2. In the developer tabs choose **EML recipe** and **Load EML from GitHub**. Copy or download the editable JSON. **3D embed** provides HTML with attribution for a hosted player.
+3. In [SQL & Setup](http://127.0.0.1:8000/setup.html), try ExerciseDB ID `0025`. **Review movement** opens the matched MoveKit record. Check the confidence and equipment, especially for close matches.
+4. Search or apply filters, then expand **Filters → Export filtered exercises for offline 3D playback**. Prepare and download the map. All results are considered, including cards beyond the visible page. Check the matched count. The map contains only matching string IDs and relative recipe paths.
+
+The original preview remains the default. The optional player loads only after selection in a script-only sandbox on `agrim.github.io`. It needs WebGL 2. The map and recipe controls fetch JSON from a pinned revision on `raw.githubusercontent.com`. No catalog rows, searches or filter settings are uploaded. The hosted player looks up the selected ID and slug against its current crosswalk. Use the offline build below for a fixed snapshot.
+
+## Build an offline player
+
+Use Node 22.12+ and Python 3.11+. Start in the database root. Clone the EML source once and follow its [installation instructions](https://github.com/agrim/exercise-markup-language#try-it).
 
 ```sh
 git clone https://github.com/agrim/exercise-markup-language.git ../eml
 git -C ../eml checkout 440d0631fa848de541e74cf45e9f4b07f865173a
-node --test examples/eml/export.test.mjs
-node examples/eml/export.mjs ../eml > ../eml-map.json
+python3 -m venv ../eml/.venv
+. ../eml/.venv/bin/activate
+python -m pip install -r ../eml/requirements.txt
 ```
 
-The output preserves the MoveKit string ID as `exercise_id`. Use it as the input to the [optional browser exporter](https://github.com/agrim/exercise-markup-language/tree/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/web). Keep your existing fallback for IDs absent from the map. The example rejects duplicate IDs, slug changes, unexpected recipe paths and mismatched handheld weights. It does not infer a match from a similar name.
+Use a fresh output directory outside the database. For a subset, copy the downloaded map to `../demo/map.json` in place of the Node export command.
 
-The [external crosswalk](https://github.com/agrim/exercise-markup-language/blob/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/movekit/crosswalk.json) is maintained separately. Catalog sync does not use it. Review changed mappings against the movement and equipment before updating the pinned revision.
+```sh
+mkdir ../demo
+node examples/eml/export.mjs ../eml > ../demo/map.json
+python ../eml/integrations/web/export_bundle.py --mapping ../demo/map.json --out ../demo/assets --fps 16
+python ../eml/integrations/web/package_preview.py --out ../demo/preview
+cp examples/eml/offline.html ../demo/index.html
+python -m http.server 8001 --bind 127.0.0.1 --directory ../demo
+```
 
-## Additional movements
+Open [the local player](http://127.0.0.1:8001/), choose an ID and click **View movement**. Playback uses only local files. Keep the bundle, matching renderer and credits together. See the [browser and React adapter](https://github.com/agrim/exercise-markup-language/tree/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/web) for integration in an existing library.
 
-For catalog review, the external library also includes 11 core movements without a MoveKit match and [eight additional variants](https://github.com/agrim/exercise-markup-language/tree/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/studio). Run `node examples/eml/candidates.mjs ../eml` to inspect these separately. This report lists unlinked recipes for review. It assigns no MoveKit IDs and makes no claim of anatomical uniqueness.
+## Check a catalog update
 
-Exercise data by [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The output selects IDs and adds recipe paths. The join reads no MoveKit media. [MoveKit media terms](../../NOTICE), [example code license](../../LICENSE-CODE), [EML license](https://github.com/agrim/exercise-markup-language/blob/main/LICENSE) and [Interactive 3D Human Exercise Model credits](https://github.com/agrim/3d-human-exercise-model/blob/main/Revision/Sources/ExerciseDummy/Resources/ATTRIBUTION.md) apply separately.
+```sh
+node --test examples/eml/export.test.mjs
+node examples/eml/export.mjs ../eml --audit
+node examples/eml/candidates.mjs ../eml
+```
+
+The audit reports new, reassigned, retired and invalid entries. It exits nonzero for incomplete coverage. Ambiguous IDs, slugs or recipe keys and unsafe paths fail immediately. The default export omits unmapped additions, rejects stale links and checks recipe identity, version and handheld weights. Neither command executes code from the EML checkout. Review changes before updating the pinned [crosswalk](https://github.com/agrim/exercise-markup-language/blob/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/movekit/crosswalk.json) in `browser.js` and these instructions. Normal catalog sync and validation do not depend on EML.
+
+The pinned snapshot pairs 697 MoveKit IDs with 697 distinct recipes. The candidate report lists 11 unlinked core movements and eight additional variants for editorial review. It assigns no MoveKit IDs and makes no claim of anatomical uniqueness.
+
+Exercise data by [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The mapping selects IDs and adds recipe paths. No MoveKit preview, poster or licensed coaching content is bundled. [MoveKit media terms](../../NOTICE), [example code license](../../LICENSE-CODE), [EML license](https://github.com/agrim/exercise-markup-language/blob/main/LICENSE) and [model credits](https://github.com/agrim/3d-human-exercise-model/blob/main/Revision/Sources/ExerciseDummy/Resources/ATTRIBUTION.md) apply separately.

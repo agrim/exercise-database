@@ -1,41 +1,53 @@
 // SPDX-License-Identifier: MIT
 // Local example only. No catalog sync changes, downloads or media fields.
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkRecipe, matchExercises } from "./bridge.js";
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 
-export function buildMap(exercises, links, readRecipe) {
-  const byId = new Map(exercises.map((row) => [row.id, row]));
-  if (byId.size !== exercises.length) throw new Error("Duplicate MoveKit ID");
-  const seen = new Set();
-  const entries = [];
-  for (const { id, slug, recipe } of links) {
-    if (typeof id !== "string" || seen.has(id)) throw new Error("Invalid or duplicate link ID");
-    seen.add(id);
-    const row = byId.get(id);
-    if (!row || row.slug !== slug) throw new Error(`Missing or reassigned ID ${id}`);
-    const match = /^(?:exercises|integrations\/movekit\/recipes)\/([a-z0-9-]+)\.json$/.exec(recipe);
-    if (!match) throw new Error(`Unexpected recipe path for ${id}`);
-    const doc = readRecipe(recipe);
-    if (doc.id !== match[1] || doc.eml !== "1.1") throw new Error(`Wrong recipe for ${id}`);
-    const weights = doc.equipment.filter(({ kind }) => ["dumbbell", "kettlebell"].includes(kind));
-    if (weights.length !== (row.implementsNeeded ?? 0) ||
-        weights.some(({ kind }) => !row.equipment.some((name) => name.toLowerCase() === kind))) {
-      throw new Error(`Review weight type and count for ${id}`);
+export function audit(exercises, links, readRecipe) {
+  const { map, missing, changed, retired } = matchExercises(exercises, links);
+  const byId = new Map(exercises.map(row => [row.id, row]));
+  const invalid = [];
+  for (const { exercise_id: id, recipe } of map.entries) {
+    try {
+      checkRecipe(byId.get(id), recipe, readRecipe(recipe));
+    } catch (error) {
+      invalid.push({ id, recipe, reason: error.message });
     }
-    entries.push({ exercise_id: id, recipe });
   }
-  return { format: "eml-web-map-v1", entries };
+  return { map, report: { total: exercises.length, verified: map.entries.length - invalid.length,
+    missing, changed, retired, invalid } };
+}
+
+export function buildMap(exercises, links, readRecipe) {
+  const { map, report } = audit(exercises, links, readRecipe);
+  if (report.retired.length || report.changed.length) throw new Error("Missing or reassigned ID. Run --audit.");
+  if (report.invalid.length) throw new Error(report.invalid[0].reason);
+  return map;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = process.argv[2];
-  if (!root) throw new Error("Usage: node examples/eml/export.mjs PATH_TO_EML");
+  const [, , root, mode] = process.argv;
+  if (!root || (mode && mode !== "--audit")) throw new Error("Usage: node examples/eml/export.mjs PATH_TO_EML [--audit]");
+  const base = realpathSync(root);
+  const local = (file) => {
+    const path = realpathSync(join(base, file));
+    if (!path.startsWith(base + sep)) throw new Error("Expected a file inside the EML checkout");
+    return read(path);
+  };
   const db = read(new URL("../../data/exercises.json", import.meta.url));
-  const links = read(join(root, "integrations/movekit/crosswalk.json"));
-  const result = buildMap(db.exercises, links.entries, (path) => read(join(root, path)));
-  console.error(`${result.entries.length} of ${db.exercises.length} IDs mapped`);
-  console.log(JSON.stringify(result, null, 2));
+  if (db.count !== db.exercises.length || db.license.name !== "CC BY 4.0") throw new Error("Review catalog metadata");
+  const links = local("integrations/movekit/crosswalk.json");
+  if (mode) {
+    const { report } = audit(db.exercises, links.entries, local);
+    console.log(JSON.stringify(report, null, 2));
+    if (report.verified !== report.total || report.retired.length) process.exitCode = 1;
+  } else {
+    const result = buildMap(db.exercises, links.entries, local);
+    console.error(`${result.entries.length} of ${db.exercises.length} IDs mapped`);
+    console.log(JSON.stringify(result, null, 2));
+  }
 }
