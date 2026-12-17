@@ -21,7 +21,7 @@ Use Node 22.12+ and Python 3.11+. Start in the database root. Clone the EML sour
 
 ```sh
 git clone https://github.com/agrim/exercise-markup-language.git ../eml
-git -C ../eml checkout 440d0631fa848de541e74cf45e9f4b07f865173a
+git -C ../eml checkout ac5110f51af963dca3824702d80838e3c824646b
 python3 -m venv ../eml/.venv
 . ../eml/.venv/bin/activate
 python -m pip install -r ../eml/requirements.txt
@@ -38,7 +38,7 @@ cp examples/eml/offline.html ../demo/index.html
 python -m http.server 8001 --bind 127.0.0.1 --directory ../demo
 ```
 
-Open [the local player](http://127.0.0.1:8001/), search by recipe name or MoveKit ID, choose a match and click **View movement**. Playback uses only local files. Keep the bundle, matching renderer and credits together. See the [browser and React adapter](https://github.com/agrim/exercise-markup-language/tree/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/web) for integration in an existing library.
+Open [the local player](http://127.0.0.1:8001/), search by recipe name or MoveKit ID, choose a match and click **View movement**. Playback uses only local files. Keep the bundle, matching renderer and credits together. See the [browser and React adapter](https://github.com/agrim/exercise-markup-language/tree/ac5110f51af963dca3824702d80838e3c824646b/integrations/web) for integration in an existing library.
 
 ## Check a catalog update
 
@@ -48,8 +48,8 @@ node examples/eml/export.mjs ../eml --audit
 node examples/eml/candidates.mjs ../eml
 ```
 
-The audit reports new, reassigned, retired and invalid entries. It exits nonzero for incomplete coverage. Ambiguous IDs, slugs or recipe keys and unsafe paths fail immediately. The default export omits unmapped additions, rejects stale links and checks recipe identity, version and handheld weights. Neither command executes code from the EML checkout. Review changes before updating the pinned [crosswalk](https://github.com/agrim/exercise-markup-language/blob/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/movekit/crosswalk.json) in `browser.js` and these instructions. Normal catalog sync and validation do not depend on EML.
+The audit reports new, reassigned, retired and invalid entries. It exits nonzero for incomplete coverage. Ambiguous IDs, slugs or recipe keys and unsafe paths fail immediately. The default export omits unmapped additions, rejects stale links and checks recipe identity, version and handheld weights. Neither command executes code from the EML checkout. Review changes before updating the pinned [crosswalk](https://github.com/agrim/exercise-markup-language/blob/ac5110f51af963dca3824702d80838e3c824646b/integrations/movekit/crosswalk.json) in `browser.js` and these instructions. Normal catalog sync and validation do not depend on EML.
 
-The pinned snapshot pairs 697 MoveKit IDs with 697 distinct recipes. The candidate report lists 11 unlinked core movements and eight additional variants for editorial review. It assigns no MoveKit IDs and makes no claim of anatomical uniqueness.
+The pinned snapshot pairs 697 MoveKit IDs with 697 distinct recipes. The candidate report lists 11 unlinked core recipes and eight Studio recipes. Three describe existing aliases for IDs 45, 265 and 531. Compare the movement and equipment before proposing a new exercise. The report assigns no MoveKit IDs.
 
 Exercise data by [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The mapping selects IDs and adds recipe paths. No MoveKit preview, poster or licensed coaching content is bundled. [MoveKit media terms](../../NOTICE), [example code license](../../LICENSE-CODE), [EML license](https://github.com/agrim/exercise-markup-language/blob/main/LICENSE) and [model credits](https://github.com/agrim/3d-human-exercise-model/blob/main/Revision/Sources/ExerciseDummy/Resources/ATTRIBUTION.md) apply separately.
