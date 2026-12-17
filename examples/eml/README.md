@@ -38,7 +38,7 @@ cp examples/eml/offline.html ../demo/index.html
 python -m http.server 8001 --bind 127.0.0.1 --directory ../demo
 ```
 
-Open [the local player](http://127.0.0.1:8001/), choose an ID and click **View movement**. Playback uses only local files. Keep the bundle, matching renderer and credits together. See the [browser and React adapter](https://github.com/agrim/exercise-markup-language/tree/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/web) for integration in an existing library.
+Open [the local player](http://127.0.0.1:8001/), search by recipe name or MoveKit ID, choose a match and click **View movement**. Playback uses only local files. Keep the bundle, matching renderer and credits together. See the [browser and React adapter](https://github.com/agrim/exercise-markup-language/tree/440d0631fa848de541e74cf45e9f4b07f865173a/integrations/web) for integration in an existing library.
 
 ## Check a catalog update
 
